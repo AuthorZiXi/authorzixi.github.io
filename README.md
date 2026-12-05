@@ -27,6 +27,18 @@
 	<img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200"/>
 </a>
 
+### 🖼 IconViewer Web
+
+查看 Windows 程序、DLL 和 `.ico` / `.cur` 文件里图标的网页版。Rust 编译为 WebAssembly，
+所有解析都在浏览器本地完成。
+
+- 在线使用：<https://authorzixi.github.io/iconviewer-web/>
+- 页面目录：[`iconviewer-web/`](./iconviewer-web)
+- 源代码：[AuthorZiXi/iconviewer-web](https://github.com/AuthorZiXi/iconviewer-web)
+
+支持 PE 资源中的图标、全部尺寸与色深、高清缩略图、预览，以及导出 ICO / PNG / BMP / ZIP；
+中英文界面，可拖动调整设备图像与预览区域。
+
 ### 其他
 
 托管了 [Savedata Chapter](https://github.com/AuthorZiXi/savedata-chapter) 的[隐私政策](https://authorzixi.github.io/savedata-chapter/privacy.html)页面。

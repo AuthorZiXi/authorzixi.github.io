@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>IconViewer Web — 查看文件中的图标</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%232563eb'/%3E%3Crect x='10' y='10' width='12' height='12' rx='3' fill='white'/%3E%3Crect x='26' y='10' width='12' height='12' rx='3' fill='white' fill-opacity='.55'/%3E%3Crect x='10' y='26' width='12' height='12' rx='3' fill='white' fill-opacity='.55'/%3E%3Crect x='26' y='26' width='12' height='12' rx='3' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <rect x="3" y="3" width="42" height="42" rx="11" fill="url(#lg1)"/>
+            <rect x="11" y="12" width="12" height="12" rx="3" fill="#fff" fill-opacity=".95"/>
+            <rect x="25" y="12" width="12" height="12" rx="3" fill="#fff" fill-opacity=".55"/>
+            <rect x="11" y="26" width="12" height="12" rx="3" fill="#fff" fill-opacity=".55"/>
+            <rect x="25" y="26" width="12" height="12" rx="3" fill="#fff" fill-opacity=".95"/>
+            <defs>
+              <linearGradient id="lg1" x1="3" y1="3" x2="45" y2="45">
+                <stop stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>IconViewer <span>Web</span></h1>
+          <p data-i18n="subtitle">在浏览器里查看程序、库和图标文件中的每一个图标</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="openBtn" class="btn primary" data-i18n-title="openTitle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span data-i18n="open">打开文件</span>
+        </button>
+        <div class="split" id="exportSplit">
+          <button id="exportBtn" class="btn split-main" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+            <span data-i18n="export">导出</span>
+          </button>
+          <button id="exportToggle" class="btn split-toggle" aria-haspopup="menu" aria-expanded="false" aria-label="Export options" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="menu" id="exportMenu" role="menu" hidden>
+            <button role="menuitem" data-action="export-selected" data-i18n="exportSelected">所选图标 (.ico)</button>
+            <button role="menuitem" data-action="export-file" data-i18n="exportFile">当前文件 (.zip)</button>
+            <button role="menuitem" data-action="export-all" data-i18n="exportAll">全部文件 (.zip)</button>
+          </div>
+        </div>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="zh">中文</option>
+          <option value="en">English</option>
+        </select>
+        <button id="aboutBtn" class="btn icon-only" data-i18n-title="about" aria-label="About">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar">
+        <div class="sidebar-head">
+          <span data-i18n="files">文件</span>
+          <button id="clearBtn" class="link-btn" disabled data-i18n="clear">清空</button>
+        </div>
+        <div id="fileList" class="file-list"></div>
+      </aside>
+
+      <section class="content">
+        <div class="toolbar-row">
+          <div id="statusLine" class="status-line" data-i18n="statusWelcome">打开一个文件，或把文件拖到这里。</div>
+          <div class="view-tools">
+            <label class="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="searchInput" type="search" data-i18n-placeholder="search" placeholder="搜索图标">
+            </label>
+            <select id="orderSelect" class="tool-select" data-i18n-title="orderTitle">
+              <option value="stored" selected data-i18n="orderStored">存储顺序</option>
+              <option value="sizeDesc" data-i18n="orderSizeDesc">尺寸：大到小</option>
+              <option value="sizeAsc" data-i18n="orderSizeAsc">尺寸：小到大</option>
+              <option value="colorDesc" data-i18n="orderColorDesc">颜色：多到少</option>
+              <option value="colorAsc" data-i18n="orderColorAsc">颜色：少到多</option>
+            </select>
+            <select id="sizeSelect" class="tool-select" data-i18n-title="sizeTitle">
+              <option value="32" data-i18n="sizeSmall">小图标</option>
+              <option value="48" selected data-i18n="sizeMedium">中图标</option>
+              <option value="64" data-i18n="sizeLarge">大图标</option>
+            </select>
+            <label class="bg-tool" data-i18n-title="bgTitle">
+              <span data-i18n="bg">BMP 背景</span>
+              <input type="color" id="bgColor" value="#ffffff" data-i18n-title="bgTitle">
+            </label>
+          </div>
+        </div>
+
+        <div class="icon-scroll" id="iconScroll">
+          <div id="iconGrid" class="icon-grid"></div>
+          <div id="emptyState" class="empty-state">
+            <div class="empty-card">
+              <div class="empty-art" aria-hidden="true">
+                <svg viewBox="0 0 120 90" fill="none">
+                  <rect x="14" y="18" width="92" height="62" rx="10" fill="currentColor" opacity=".07"/>
+                  <rect x="26" y="30" width="20" height="20" rx="5" fill="currentColor" opacity=".35"/>
+                  <rect x="50" y="30" width="20" height="20" rx="5" fill="currentColor" opacity=".18"/>
+                  <rect x="26" y="54" width="20" height="14" rx="4" fill="currentColor" opacity=".18"/>
+                  <rect x="50" y="54" width="20" height="14" rx="4" fill="currentColor" opacity=".35"/>
+                  <path d="M78 44h10m-5-5v10" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".5"/>
+                </svg>
+              </div>
+              <h2 data-i18n="emptyTitle">拖入文件，即刻查看图标</h2>
+              <p data-i18n="emptyText">打开 Windows 程序、DLL 或 .ico / .cur 文件，查看其中所有尺寸与色深的图标。</p>
+              <button id="emptyOpenBtn" class="btn primary" data-i18n="chooseFile">选择文件</button>
+              <div class="empty-formats">
+                <span>.exe</span><span>.dll</span><span>.ocx</span><span>.cpl</span><span>.scr</span><span>.mui</span><span>.ico</span><span>.cur</span>
+              </div>
+            </div>
+          </div>
+          <div id="errorState" class="error-state" hidden></div>
+          <div id="loadingOverlay" class="loading-overlay" hidden>
+            <div class="spinner"></div>
+            <div id="loadingText">正在解析…</div>
+          </div>
+        </div>
+
+        <div class="splitter splitter-h" id="splitterH" role="separator" aria-orientation="horizontal" data-i18n-title="resizeHeightTitle">
+          <span class="splitter-grip"></span>
+        </div>
+
+        <div class="details" id="detailsPane">
+          <section class="devices-pane">
+            <div class="pane-head">
+              <span data-i18n="deviceImages">设备图像</span>
+              <span id="deviceCount" class="pill">0</span>
+            </div>
+            <div id="deviceList" class="device-list" tabindex="0"></div>
+            <div class="device-actions" id="deviceActions">
+              <div class="split save-split" id="saveSplit">
+                <button id="saveBtn" class="btn small split-main" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h8V3"/><path d="M8 14h8v7H8z"/></svg><span data-i18n="save">保存</span></button>
+                <button id="saveToggle" class="btn small split-toggle" aria-haspopup="menu" aria-expanded="false" aria-label="Save options" disabled>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                </button>
+                <div class="menu" id="saveMenu" role="menu" hidden>
+                  <button role="menuitem" data-save="png" data-i18n="savePngMenu">图像为 PNG</button>
+                  <button role="menuitem" data-save="bmp" data-i18n="saveBmpMenu">图像为 BMP</button>
+                  <button role="menuitem" data-save="ico" data-i18n="saveIcoMenu">整个图标为 ICO</button>
+                </div>
+              </div>
+            </div>
+          </section>
+          <div class="splitter splitter-v" id="splitterV" role="separator" aria-orientation="vertical" data-i18n-title="resizeWidthTitle">
+            <span class="splitter-grip"></span>
+          </div>
+          <section class="preview-pane">
+            <div class="pane-head">
+              <span data-i18n="preview">预览</span>
+              <span id="previewMeta" class="preview-meta"></span>
+              <button id="zoomBtn" class="link-btn" disabled data-i18n="actualSize">1:1</button>
+            </div>
+            <div id="previewBox" class="preview-box">
+              <div id="previewHint" class="preview-hint" data-i18n="previewHint">选择一个图标和图像以预览</div>
+              <canvas id="previewCanvas"></canvas>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span id="footerStatus" data-i18n="footerReady">就绪</span>
+      <span class="footer-right">
+        <span class="badge">Rust + WebAssembly</span>
+        <span class="dot"></span>
+        <span data-i18n="footerLocal">本地解析</span>
+      </span>
+    </footer>
+  </div>
+
+  <input type="file" id="fileInput" multiple hidden accept=".exe,.dll,.ocx,.cpl,.scr,.mui,.ico,.cur">
+  <div id="dropOverlay" class="drop-overlay" hidden>
+    <div class="drop-card">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <strong data-i18n="dropTitle">松开以查看图标</strong>
+      <span data-i18n="dropText">支持 PE 程序、库和 .ico / .cur</span>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="aboutDialog" class="about-dialog">
+    <div class="about-head">
+      <div class="logo small" aria-hidden="true">
+        <svg viewBox="0 0 48 48" fill="none">
+          <rect x="3" y="3" width="42" height="42" rx="11" fill="url(#lg2)"/>
+          <rect x="11" y="12" width="12" height="12" rx="3" fill="#fff" fill-opacity=".95"/>
+          <rect x="25" y="12" width="12" height="12" rx="3" fill="#fff" fill-opacity=".55"/>
+          <rect x="11" y="26" width="12" height="12" rx="3" fill="#fff" fill-opacity=".55"/>
+          <rect x="25" y="26" width="12" height="12" rx="3" fill="#fff" fill-opacity=".95"/>
+          <defs><linearGradient id="lg2" x1="3" y1="3" x2="45" y2="45"><stop stop-color="#3b82f6"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div>
+        <h2>IconViewer Web</h2>
+        <p data-i18n="aboutVersion">版本 1.0.0 · Rust + WebAssembly</p>
+      </div>
+      <button id="aboutClose" class="btn icon-only ghost" aria-label="Close">×</button>
+    </div>
+    <div class="about-body">
+      <p data-i18n="aboutDesc">IconViewer Rebuild 的网页版：用 Rust 编写、编译为 WebAssembly，在任意平台的浏览器中查看 Windows 程序、库和图标文件里的图标。</p>
+      <ul class="about-list">
+        <li data-i18n="aboutLi1">读取 PE 资源中的 RT_GROUP_ICON / RT_ICON，以及独立的 .ico / .cur 文件</li>
+        <li data-i18n="aboutLi2">解码 1/4/8/16/24/32 位 DIB、PNG 帧与 AND 透明掩码</li>
+        <li data-i18n="aboutLi3">预览每个尺寸与色深，导出 .ico / .png / .bmp 或 ZIP</li>
+        <li data-i18n="aboutLi4">全部本地运行，文件不会离开你的设备</li>
+      </ul>
+      <p class="about-credit" data-i18n="aboutCredit">界面与解析逻辑参考 MIT 许可的 IconViewer Rebuild（独立 Win32 复刻版）。</p>
+    </div>
+    <div class="about-foot">
+      <a href="https://github.com/AuthorZiXi/iconviewer-web" target="_blank" rel="noreferrer">GitHub · iconviewer-web</a>
+      <button id="aboutOk" class="btn primary" data-i18n="close">关闭</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
